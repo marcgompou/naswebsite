@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
+/* Couleurs dérivées du logo (rouge disque, bleu orbite, fond noir) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --nas-primary: #e31b23;
+  --nas-primary-hover: #c4151c;
+  --nas-primary-soft: #fecaca;
+  --nas-accent: #0b84f3;
+  --nas-accent-soft: #93c5fd;
+  --nas-dark: #0a0a0a;
+  --nas-slate: #475569;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Conserver les noms Tailwind existants : « gold » = rouge marque (historique) */
+  --color-brand-gold: var(--nas-primary);
+  --color-brand-gold-light: var(--nas-accent-soft);
+  --color-brand-navy: var(--nas-dark);
+  --color-brand-slate: var(--nas-slate);
+  --color-brand-accent: var(--nas-accent);
+  --font-sans: Arial, Helvetica, ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.hero-image-active {
+  animation: hero-ken-burns 6.8s ease-out both;
+}
+
+.image-lift {
+  transition:
+    transform 700ms ease,
+    filter 700ms ease;
+}
+
+.image-lift:hover {
+  transform: scale(1.04);
+  filter: saturate(1.08) contrast(1.04);
+}
+
+.reveal-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.reveal-line::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--nas-primary), var(--nas-accent));
+  transform: translateX(-102%);
+  transition: transform 600ms ease;
+}
+
+.reveal-line:hover::after {
+  transform: translateX(0);
+}
+
+/* Apparition au scroll (IntersectionObserver + ScrollReveal) */
+.reveal-motion {
+  opacity: 0;
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-motion--up {
+  transform: translate3d(0, 2.25rem, 0);
+}
+
+.reveal-motion--left {
+  transform: translate3d(-2rem, 0, 0);
+}
+
+.reveal-motion--right {
+  transform: translate3d(2rem, 0, 0);
+}
+
+.reveal-motion.reveal-motion--visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes hero-ken-burns {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal-motion {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .hero-image-active,
+  .image-lift:hover {
+    transform: none;
+  }
 }
